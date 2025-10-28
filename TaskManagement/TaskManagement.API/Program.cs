@@ -1,8 +1,16 @@
+using TaskManagement.Application;
+using TaskManagement.Application.Models;
+using TaskManagement.Application.Services;
+using TaskManagement.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services
+    .AddApplication()
+    .AddInfrastructure();
 
 var app = builder.Build();
 
@@ -14,28 +22,41 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+// Task Management API Endpoints
+var tasksGroup = app.MapGroup("/api/tasks");
 
-app.MapGet("/weatherforecast", () =>
+tasksGroup.MapGet("/", async (ITaskItemService service) =>
 {
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
+    var tasks = await service.GetAllAsync();
+    
+    return Results.Ok(tasks);
 })
-.WithName("GetWeatherForecast");
+.WithName("GetAllTasks")
+.WithOpenApi();
+
+tasksGroup.MapPost("/", async (TaskItemCreateModel model, ITaskItemService service) =>
+{
+    var id = await service.CreateAsync(model);
+
+    return Results.Created();
+})
+.WithName("CreateTask")
+.WithOpenApi();
+
+tasksGroup.MapPatch("/{id}/toggle", async (Guid id, ITaskItemService service) =>
+{
+    try
+    {
+        await service.ToggleStatusAsync(id);
+
+        return Results.Ok();
+    }
+    catch (InvalidOperationException)
+    {
+        return Results.NotFound(new { message = $"Task with ID {id} not found." });
+    }
+})
+.WithName("ToggleTaskStatus")
+.WithOpenApi();
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}

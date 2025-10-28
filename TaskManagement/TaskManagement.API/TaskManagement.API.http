@@ -1,6 +1,27 @@
-@TaskManagement.API_HostAddress = http://localhost:5228
+@TaskManagement_API_HostAddress = http://localhost:5228
+@taskId = 1b3cea28-b189-4d0a-bfd2-ee2b3fbf5cfe
 
-GET {{TaskManagement.API_HostAddress}}/weatherforecast/
+### Get all tasks
+GET {{TaskManagement_API_HostAddress}}/api/tasks
 Accept: application/json
 
-###
+### Create a new task
+POST {{TaskManagement_API_HostAddress}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Project documentation",
+  "description": "Write good documentation for the Task Management API"
+}
+
+### Create another task
+POST {{TaskManagement_API_HostAddress}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Implement unit tests",
+  "description": "Add unit tests for all services"
+}
+
+### Toggle task status
+PATCH {{TaskManagement_API_HostAddress}}/api/tasks/{{taskId}}/toggle
