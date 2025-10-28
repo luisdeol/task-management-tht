@@ -1,0 +1,45 @@
+import type { TaskItem, CreateTaskRequest } from '@/types/task'
+
+const API_BASE_URL = 'http://localhost:5228/api'
+
+export function useTasks() {
+  const fetchTasks = async (): Promise<TaskItem[]> => {
+    const response = await fetch(`${API_BASE_URL}/tasks`)
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch tasks')
+    }
+
+    return response.json()
+  }
+
+  const createTask = async (data: CreateTaskRequest): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/tasks`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    })
+    
+    if (!response.ok) {
+      throw new Error('Failed to create task')
+    }
+  }
+
+  const toggleTask = async (id: string): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/tasks/${id}/toggle`, {
+      method: 'PATCH',
+    })
+    
+    if (!response.ok) {
+      throw new Error('Failed to toggle task')
+    }
+  }
+
+  return {
+    fetchTasks,
+    createTask,
+    toggleTask,
+  }
+}
